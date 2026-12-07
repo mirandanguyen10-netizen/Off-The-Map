@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OFF THE MAP</title>
+  <script>
+    if (localStorage.getItem("yz_intro_seen") === "1") {
+      document.documentElement.classList.add("skip-vhs");
+    }
+  </script>
+  <style>
+    :root {
+      --vhs-blue: #001e99;
+      --vhs-yellow: #f2cf24;
+      --cork-base: #8b5c2e;
+      --paper-cream: #efe8d5;
+      --paper-aged: #dcd0b4;
+      --ink-black: #1b1712;
+      --ink-faded: #3f372c;
+      --blood-red: #7d1919;
+    }
+
+    html.skip-vhs #vhs-splash {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #120e0a;
+      color: var(--ink-black);
+      font-family: "Courier New", Courier, monospace;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    body {
+      height: 100vh;
+      animation: arrive 0.45s ease-out both;
+    }
+
+    ::selection {
+      background: #7d1919;
+      color: #f6efe0;
+    }
+
+    /* Subtle analog film grain clipped cleanly inside viewport */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0.12;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .35  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    @keyframes grain {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5%, 1%); }
+      50% { transform: translate(1.5%, -1.5%); }
+      75% { transform: translate(-1%, -1%); }
+      100% { transform: translate(1%, 1.5%); }
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; filter: brightness(1.7) sepia(0.35); }
+      to { opacity: 1; filter: none; }
+    }
+
+    #vhs-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: var(--vhs-blue);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #vhs-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #vhs-splash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28) 0px,
+        rgba(0, 0, 0, 0.28) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #vhs-splash::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .vhs-osd {
+      position: absolute;
+      top: 20px;
+      left: 28px;
+      color: #f4f4ea;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0px #000;
+      z-index: 4;
+      opacity: 0.88;
+    }
+
+    .vhs-content {
+      max-width: 720px;
+      position: relative;
+      z-index: 4;
+      animation: vhsJitter 6s infinite;
+    }
+
+    .vhs-header {
+      font-family: "Times New Roman", Times, serif;
+      font-weight: 900;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--vhs-yellow);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      text-shadow: 3px 3px 0px #000;
+      border-top: 3px double var(--vhs-yellow);
+      border-bottom: 3px double var(--vhs-yellow);
+      display: inline-block;
+      padding: 0.15rem 1.4rem;
+    }
+
+    .vhs-body {
+      font-size: clamp(0.95rem, 1.7vw, 1.15rem);
+      line-height: 1.55;
+      color: #ecefe8;
+      text-shadow: 2px 2px 0px #000;
+      margin-bottom: 2rem;
+      font-weight: bold;
+    }
+
+    .vhs-body p + p {
+      margin-top: 1rem;
+      color: #f7cfcf;
+    }
+
+    .vhs-btn {
+      background: rgba(0, 0, 0, 0.25);
+      color: #f6f4ec;
+      border: 2px solid #f6f4ec;
+      padding: 0.75rem 1.75rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      cursor: pointer;
+      text-shadow: 2px 2px 0px #000;
+      box-shadow: 4px 4px 0px #000;
+      transition: all 0.12s steps(2);
+    }
+
+    .vhs-btn:hover {
+      background-color: var(--vhs-yellow);
+      color: #111;
+      border-color: var(--vhs-yellow);
+      text-shadow: none;
+    }
+
+    @keyframes vhsJitter {
+      0%, 96%, 100% { transform: translate(0, 0); }
+      97% { transform: translate(-2px, 1px); }
+      98% { transform: translate(2px, -1px); }
+      99% { transform: translate(-1px, 0); }
+    }
+
+    #corkboard-portal {
+      height: 100vh;
+      padding: 0.75rem 1.25rem 0.9rem;
+      position: relative;
+      background-color: var(--cork-base);
+      background-image:
+        radial-gradient(rgba(38, 19, 5, 0.38) 1px, transparent 0),
+        radial-gradient(rgba(218, 168, 108, 0.22) 1px, transparent 0),
+        radial-gradient(circle at 75% 20%, rgba(56, 28, 8, 0.28), transparent 45%),
+        radial-gradient(ellipse at center, transparent 42%, rgba(22, 11, 3, 0.72) 100%),
+        repeating-linear-gradient(38deg, rgba(50, 26, 8, 0.09) 0px, rgba(50, 26, 8, 0.09) 2px, transparent 2px, transparent 7px);
+      background-size: 16px 16px, 21px 21px, 100% 100%, 100% 100%, 13px 13px;
+      border: 10px solid #321d0e;
+      box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pushpin {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 20;
+      box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.7), inset -2px -2px 4px rgba(0, 0, 0, 0.5), inset 2px 2px 3px rgba(255, 255, 255, 0.55);
+    }
+    .pin-red { background: radial-gradient(circle at 35% 35%, #e84a4a, #7d0909); }
+    .pin-yellow { background: radial-gradient(circle at 35% 35%, #f5d756, #9c7400); }
+    .pin-blue { background: radial-gradient(circle at 35% 35%, #568be0, #092c6b); }
+    .pin-black { background: radial-gradient(circle at 35% 35%, #555, #111); }
+
+    .tape {
+      position: absolute;
+      background: rgba(224, 206, 162, 0.66);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      border-left: 1px dashed rgba(35, 22, 8, 0.25);
+      border-right: 1px dashed rgba(35, 22, 8, 0.25);
+      z-index: 15;
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto 0.65rem;
+      gap: 1rem;
+    }
+
+    .brand-stamp {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: rotate(-1.4deg);
+    }
+
+    .brand-title {
+      font-family: "Impact", "Times New Roman", serif;
+      font-size: clamp(1.7rem, 2.8vw, 2.45rem);
+      letter-spacing: 3px;
+      color: rgba(28, 14, 4, 0.9);
+      text-shadow:
+        1px 1px 0px rgba(245, 205, 145, 0.35),
+        0 0 7px rgba(35, 14, 2, 0.55);
+      border: 2px solid rgba(34, 17, 5, 0.72);
+      border-style: double;
+      padding: 0.05rem 0.7rem;
+      background: radial-gradient(circle at 30% 40%, rgba(235, 214, 172, 0.16), rgba(28, 14, 4, 0.14));
+    }
+
+    .bloodshot-eye {
+      width: 52px;
+      height: 34px;
+      filter: sepia(0.35) contrast(1.1) drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.5));
+    }
+
+    .banner-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      position: relative;
+      transform: rotate(0.7deg);
+    }
+
+    .dead-banner {
+      width: 210px;
+      height: 38px;
+      background: #e6dec8;
+      border: 1px solid #9d8e70;
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.5);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      color: rgba(58, 48, 34, 0.55);
+    }
+
+    .dead-banner::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(90, 75, 52, 0.4);
+    }
+
+    .barcode-tab {
+      background: #eae2ce;
+      padding: 3px 6px;
+      border: 1px solid #8a7c62;
+      box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: rotate(-2.5deg);
+    }
+
+    .barcode-lines {
+      width: 42px;
+      height: 20px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1b1712 0px, #1b1712 2px,
+        transparent 2px, transparent 4px,
+        #1b1712 4px, #1b1712 5px,
+        transparent 5px, transparent 8px,
+        #1b1712 8px, #1b1712 10px,
+        transparent 10px, transparent 12px
+      );
+    }
+
+    .barcode-num {
+      font-size: 0.5rem;
+      letter-spacing: 1px;
+      margin-top: 1px;
+      color: #262018;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: 275px minmax(0, 1fr) 300px;
+      gap: 1.15rem;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.45rem; 
+      padding-top: 0.1rem;
+
+    }
+
+    .transit-ticket {
+      width: 225px;
+      height: 240px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(130, 88, 32, 0.14), transparent 45%),
+        linear-gradient(135deg, #ead89c 0%, #dcc377 55%, #ccb060 100%);
+      border: 2px dashed #6b5727;
+      padding: 0.6rem 0.7rem;
+      box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.58);
+      position: relative;
+      transform: rotate(-3.5deg);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      text-decoration: none;
+      color: #211b12;
+      display: block;
+      margin-bottom: 0;
+    }
+
+    .transit-ticket:hover {
+      transform: rotate(-1.5deg) scale(1.02);
+      box-shadow: 5px 9px 16px rgba(0, 0, 0, 0.68);
+    }
+
+    .ticket-stamp-red {
+      border: 1.5px solid var(--blood-red);
+      color: var(--blood-red);
+      font-weight: bold;
+      font-size: 0.64rem;
+      padding: 1px 4px;
+      display: inline-block;
+      transform: rotate(-2.5deg);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.8px;
+      background: rgba(125, 25, 25, 0.05);
+    }
+
+    .ticket-header {
+      font-family: "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 0.92rem;
+      border-bottom: 1.5px solid #2b2316;
+      padding-bottom: 0.2rem;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.4px;
+    }
+
+    .ticket-route {
+      font-size: 0.72rem;
+      line-height: 1.32;
+      margin-bottom: 0.45rem;
+      font-weight: bold;
+    }
+
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      border-top: 1px solid #594a29;
+      border-bottom: 1px solid #594a29;
+      padding: 0.2rem 0;
+      margin-bottom: 0.45rem;
+    }
+
+    .ticket-cta {
+      background: #231d13;
+      color: #ead89c;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: bold;
+      padding: 0.35rem;
+      letter-spacing: 0.7px;
+    }
+
+    .ticket-note {
+      font-size: 0.68rem;
+      font-weight: bold;
+      color: #261406;
+      background: rgba(239, 232, 213, 0.86);
+      border: 1px solid rgba(60, 40, 18, 0.35);
+      padding: 0.25rem 0.5rem;
+      transform: rotate(1.8deg);
+      box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+
+    .center-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .news-sheet {
+      background-color: #efe8d5;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(92, 64, 28, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 85% 78%, rgba(75, 50, 20, 0.09) 0%, transparent 42%),
+        linear-gradient(125deg, rgba(255, 250, 235, 0.55) 0%, rgba(206, 192, 162, 0.42) 50%, rgba(186, 170, 138, 0.38) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 21px,
+          rgba(122, 148, 168, 0.55) 22px
+        );
+      padding: 1.15rem 1.45rem 1.1rem 2.35rem;
+      box-shadow: 4px 7px 16px rgba(0, 0, 0, 0.62);
+      position: relative;
+      z-index: 10;
+      transform: rotate(0.35deg);
+      border: 1px solid #b8ab8e;
+    }
+
+    .news-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 1.75rem;
+      width: 1.5px;
+      background-color: rgba(168, 52, 52, 0.5);
+    }
+
+    .news-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .news-kicker {
+      display: inline-block;
+      background: #211b13;
+      color: #efe8d5;
+      font-size: 0.68rem;
+      font-weight: bold;
+      letter-spacing: 1.8px;
+      padding: 0.12rem 0.5rem;
+    }
+
+    .news-title {
+      font-family: "Times New Roman", Times, serif;
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      font-weight: 900;
+      color: #191510;
+      margin-bottom: 0.55rem;
+      line-height: 1.1;
+      border-bottom: 1.5px solid #2b2318;
+      padding-bottom: 0.25rem;
+    }
+
+    .news-body {
+      font-size: 0.82rem;
+      line-height: 22px;
+      color: #211c16;
+      font-weight: 600;
+    }
+
+    .news-body p + p {
+      margin-top: 0.55rem;
+    }
+
+    .richard-sig {
+      margin-top: 0.45rem;
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: #232f4a;
+      text-align: right;
+    }
+
+    /* Clearly Marked Navigation Strip */
+    .nav-cluster {
+      margin-top: 0.55rem;
+      background: rgba(28, 17, 7, 0.55);
+      border: 1px solid rgba(235, 214, 172, 0.28);
+      padding: 0.4rem 0.55rem 0.5rem;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+      z-index: 8;
+    }
+
+    .nav-label {
+      font-size: 0.64rem;
+      font-weight: bold;
+      letter-spacing: 1.6px;
+      color: #e6d3a5;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .file-tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .file-tab {
+      text-decoration: none;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 0.72rem;
+      letter-spacing: 0.4px;
+      color: #18140f;
+      padding: 0.45rem 0.4rem;
+      border-radius: 2px 2px 7px 7px;
+      border: 1px solid rgba(25, 18, 10, 0.5);
+      box-shadow: 2px 4px 7px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-tab:nth-child(1) { background: #e3be62; transform: rotate(-0.8deg); }
+    .file-tab:nth-child(2) { background: #cf8375; transform: rotate(0.7deg); }
+    .file-tab:nth-child(3) { background: #96b3a3; transform: rotate(-0.6deg); }
+    .file-tab:nth-child(4) { background: #afaab9; transform: rotate(0.9deg); }
+
+    .file-tab:hover,
+    .file-tab:focus-visible {
+      transform: translateY(-2px) rotate(0deg);
+      background-color: #f7ebd0;
+      outline: 2px dashed #f2cf24;
+      outline-offset: 2px;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      justify-content: center;
+    }
+
+    .directory-link-card {
+      display: block;
+      text-decoration: none;
+      color: #1f1b15;
+      background:
+        radial-gradient(circle at 90% 15%, rgba(110, 75, 30, 0.12), transparent 45%),
+        #e8dec6;
+      padding: 0.7rem 0.8rem 0.95rem;
+      box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.58);
+      position: relative;
+      transform: rotate(1.1deg);
+      border: 1px solid #9d8d6c;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 95%, 93% 98%, 85% 94%, 76% 99%, 67% 95%,
+        57% 99%, 47% 94%, 37% 98%, 27% 94%, 17% 99%, 8% 95%, 0% 98%
+      );
+    }
+
+    .directory-link-card:hover,
+    .directory-link-card:focus-visible {
+      transform: rotate(0deg) translateY(-2px);
+      box-shadow: 5px 9px 16px rgba(0, 0, 0, 0.7);
+      border-color: var(--blood-red);
+      outline: 2px dashed #f2cf24;
+      outline-offset: 2px;
+    }
+
+    .directory-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      border-bottom: 1.5px solid #2b2318;
+      padding-bottom: 0.22rem;
+      margin-bottom: 0.42rem;
+    }
+
+    .directory-title {
+      font-family: "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .directory-dossier-badge {
+      background: var(--blood-red);
+      color: #f6efe0;
+      font-size: 0.58rem;
+      font-weight: bold;
+      letter-spacing: 0.6px;
+      padding: 0.12rem 0.35rem;
+      white-space: nowrap;
+    }
+
+    .directory-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.18rem 0.45rem;
+    }
+
+    .directory-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.69rem;
+      font-weight: bold;
+      color: #211d17;
+      border-bottom: 1px dotted rgba(80, 65, 42, 0.45);
+      padding-bottom: 1px;
+    }
+
+    .eye-thumb {
+      width: 17px;
+      height: 12px;
+      border: 1px solid #3a3022;
+      background: #f5efe0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eye-thumb svg {
+      width: 14px;
+      height: 9px;
+    }
+
+    .directory-item.crossed span {
+      text-decoration: line-through;
+      color: var(--blood-red);
+    }
+
+    .directory-footer-cta {
+      margin-top: 0.42rem;
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: var(--blood-red);
+      text-align: right;
+      letter-spacing: 0.4px;
+    }
+
+    /* Random Image Polaroid Card */
+    .polaroid-card {
+      background: #ece5d2;
+      padding: 7px 7px 9px;
+      box-shadow: 3px 6px 13px rgba(0, 0, 0, 0.62);
+      position: relative;
+      transform: rotate(-1.8deg);
+      border: 1px solid #a8997b;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .polaroid-frame {
+      width: 100%;
+      height: 200px;
+      background: radial-gradient(circle at 45% 40%, #38332c 0%, #110e0b 100%);
+      border: 1px solid #2a2218;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(0.28) contrast(1.12) brightness(0.92);
+    }
+
+    .polaroid-sub {
+      color: #4d4233;
+      font-size: 0.62rem;
+    }
+
+  
+    .bottom-row {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0.65rem auto 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .search-code-card {
+      background:
+        radial-gradient(circle at 10% 80%, rgba(115, 80, 35, 0.1), transparent 40%),
+        #ece3c8;
+      border: 2px solid #7d6e4f;
+      border-radius: 10px;
+      padding: 0.45rem .65rem;
+      width: 100%;
+      max-width: 250px;
+      box-shadow: 3px 6px 12px rgba(0, 0, 0, 0.58);
+      position: relative;
+      transform: rotate(-0.5deg);
+      margin-top:.15rem;
+    }
+
+    .search-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .search-card-title {
+      font-family: "Impact", "Times New Roman", serif;
+      font-size: 0.95rem;
+      letter-spacing: 1.2px;
+      color: #211c14;
+    }
+
+    .open-code-link {
+      font-size: 0.7rem;
+      color: var(--blood-red);
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0.3rem;
+      min-width: 0; width: 100%;
+      padding: 0.25rem 0.35rem; font-size: 0.72rem;
+
+    }
+
+    .search-input {
+      flex: 1;
+      background: #f7f1e1;
+      border: 1.5px solid #7d6e4f;
+      padding: 0.28rem 0.5rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #18140f;min-width: 0; width: 100%;padding: 0.25rem 0.35rem; font-size: 0.72rem;
+    }
+
+    .search-input:focus {
+      outline: 2px solid #7d1919;
+    }
+
+    .search-submit {
+      background: #231d14;
+      color: #ece3c8;
+      border: 1px solid #111;
+      padding: 0.25rem 0.45rem; font-size: 0.68rem; flex-shrink: 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .search-feedback {
+      margin-top: 0.28rem;
+      min-height: 1rem;
+      font-size: 0.74rem;
+      font-weight: bold;
+      color: #211c14;
+    }
+
+    .verified-link {
+      color: var(--blood-red);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    
+    .archive-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 4, 0.84);
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .archive-modal.active {
+      display: flex;
+    }
+
+    .modal-paper {
+      background: #efe8d5;
+      border: 2px solid #2b2216;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #211b13;
+      color: #efe8d5;
+      border: none;
+      padding: 0.2rem 0.55rem;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-family: "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 900;
+      border-bottom: 1.5px solid #211b13;
+      padding-bottom: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #211c16;
+    }
+
+    @media (max-width: 1060px) {
+      #corkboard-portal {
+        display: block;
+      }
+      .board-grid {
+        grid-template-columns: 1fr;
+      }
+      .left-col, .right-col {
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-bottom: 0.85rem;
+      }
+      .directory-link-card, .polaroid-card {
+        flex: 1 1 260px;
+      }
+      .file-tabs-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bottom-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, body::after, .vhs-content {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section id="vhs-splash" aria-label="VHS Warning Screen">
+    <div class="vhs-osd">PLAY &#9658; &nbsp;&nbsp; SP &nbsp;&nbsp; 0:00:13</div>
+
+    <div class="vhs-content">
+      <h1 class="vhs-header">WARNING</h1>
+
+      <div class="vhs-body">
+        <p>
+          Federal law and common sense don’t apply where you are going. Entering this archive means confronting the memories and the reality that others tried to bury.
+        </p>
+        <p>
+          Proceed with caution. Content may be triggering if you’ve ever chased a map, burned a bridge, or survived “paradise.”
+        </p>
+      </div>
+
+      <button id="proceed-btn" class="vhs-btn" type="button">
+        [ CLICK HERE TO PROCEED ]
+      </button>
+    </div>
+  </section>
+
+  <main id="corkboard-portal">
+
+    <!-- TOP HEADER -->
+    <header class="board-header">
+      <div class="brand-stamp">
+        <div class="brand-title">OFF THE MAP</div>
+        <svg class="bloodshot-eye" viewBox="0 0 120 75" aria-label="Sketched bloodshot eye">
+          <path d="M8,38 Q60,-8 112,38 Q60,84 8,38 Z" fill="#f3ecd8" stroke="#241509" stroke-width="4" />
+          <path d="M16,38 L28,33 L35,36 M22,44 L34,42 M102,37 L88,32 L82,35 M96,44 L84,41" stroke="#8f1919" stroke-width="1.6" fill="none" />
+          <circle cx="60" cy="38" r="18" fill="#546757" stroke="#241509" stroke-width="3" />
+          <circle cx="60" cy="38" r="9" fill="#120f0c" />
+          <circle cx="55" cy="33" r="2.8" fill="#f3ecd8" />
+        </svg>
+      </div>
+
+      <div class="banner-cluster">
+        <div class="pushpin pin-black" style="top: -5px; left: 8px;"></div>
+        <div class="dead-banner">ARCHIVAL SPACE</div>
+        <div class="barcode-tab">
+          <div class="barcode-lines"></div>
+          <span class="barcode-num">YZ-00-THAI</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="board-grid">
+
+      <aside class="left-col">
+        <a href="quiz.html" class="transit-ticket" title="Open Traveler or Tourist Quiz">
+          <div class="pushpin pin-red" style="top: -6px; left: 50%; transform: translateX(-50%);"></div>
+          <div class="ticket-stamp-red">PAID / NON-REFUNDABLE</div>
+          <div class="ticket-header">THAI TRANSIT AUTHORITY</div>
+          <div class="ticket-route">
+            ORIGIN: BANGKOK (KHAO SAN RD)<br />
+            DEST: SURAT THANI &rarr; PIER<br />
+            CLASS: OVERNIGHT BUS / FERRY
+          </div>
+          <div class="ticket-meta">
+            <span>SEAT: 14B</span>
+            <span>NO. 008492</span>
+          </div>
+          <div class="ticket-cta">[ TAKE THE QUIZ ]</div>
+        </a>
+        <div class="ticket-note">&uarr; TRAVELER OR TOURIST?</div>
+
+        <div class="search-code-card" id="search-card">
+        <div class="pushpin pin-red" style="top: -5px; left: 16px;"></div>
+        <div class="pushpin pin-red" style="top: -5px; right: 16px;"></div>
+
+        <div class="search-card-header">
+          <span class="search-card-title">SEARCH THE CODE OF LAW</span>
+          <a href="code.html" class="open-code-link">Open Full Code &rarr;</a>
+        </div>
+
+        <form class="search-form" id="law-search-form">
+          <input
+            type="text"
+            id="law-search-input"
+            class="search-input"
+            placeholder="Enter rule (DMZ, Quarantine, John-Boy, Rice Run)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="search-submit">VERIFY</button>
+        </form>
+
+        <div class="search-feedback" id="search-feedback" aria-live="polite"></div>
+      </div>
+      </aside>
+
+      <section class="center-col">
+        <article class="news-sheet">
+          <div class="pushpin pin-yellow" style="top: 8px; left: 10px;"></div>
+          <div class="pushpin pin-red" style="top: 8px; right: 12px;"></div>
+
+          <div class="news-top-bar">
+            <span class="news-kicker">NEWS // DISPATCH</span>
+          </div>
+          <h2 class="news-title">13 Months Since Paradise</h2>
+
+          <div class="news-body">
+            <p>
+              It has been thirteen months since I got back to England. If you stumbled onto this page looking for coordinates or a ferry schedule, save yourself the trouble. You won't find them here. You will only find the reasons why looking is a mistake.
+            </p>
+            <p>
+                            Everyone wants the same thing when they pack a bag and fly East: empty beaches and an escape from reality. What nobody admits is that you don’t leave your ego or your self-interest at the airport. You carry it across the water, justify it to protect a "paradise", and watch it rot. Paradise has a cost, and it isn't paid in baht. I built this page to document the wreckage before someone else draws another map.
+            </p>
+          </div>
+
+          <div class="richard-sig">— Richard</div>
+        </article>
+
+        <nav class="nav-cluster" aria-label="Archive File Navigation">
+          <div class="nav-label">&#9656; ARCHIVE NAVIGATION — SELECT A FILE:</div>
+          <div class="file-tabs-nav">
+            <a href="quiz.html" class="file-tab">1. THE QUIZ</a>
+            <a href="dossier.html" class="file-tab">2. DOSSIER OF THE FALLEN</a>
+            <a href="code.html" class="file-tab">3. THE CODE</a>
+            <a href="gameover.html" class="file-tab">4. GAME OVER</a>
+          </div>
+        </nav>
+      </section>
+
+      <aside class="right-col">
+        <a href="dossier.html" class="directory-link-card" title="Open Dossier of the Fallen">
+          <div class="pushpin pin-blue" style="top: 5px; left: 50%; transform: translateX(-50%);"></div>
+          <div class="directory-header-row">
+            <h3 class="directory-title">Directory of the Lagoon</h3>
+            <span class="directory-dossier-badge">DOSSIER OF THE FALLEN</span>
+          </div>
+          <ul class="directory-list" id="lagoon-directory"></ul>
+          <div class="directory-footer-cta">OPEN DOSSIER OF THE FALLEN &rarr;</div>
+        </a>
+
+        <div class="polaroid-card">
+          <div class="tape" style="width: 54px; height: 14px; top: -6px; left: 26px; transform: rotate(-3deg);"></div>
+          <div class="polaroid-frame" id="random-pic-frame">
+            <img id="random-pic-img" src="" alt="Random archive photograph" />
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+  <div class="archive-modal" id="archive-modal" role="dialog" aria-modal="true">
+    <div class="modal-paper">
+      <button type="button" class="modal-close" id="modal-close-btn">X</button>
+      <h3 class="modal-title" id="modal-title">Archive Entry</h3>
+      <div class="modal-text" id="modal-text"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const splash = document.getElementById("vhs-splash");
+      const proceedBtn = document.getElementById("proceed-btn");
+
+      if (localStorage.getItem("yz_intro_seen") === "1") {
+        splash.classList.add("hidden");
+      }
+
+      proceedBtn.addEventListener("click", () => {
+        localStorage.setItem("yz_intro_seen", "1");
+        splash.classList.add("hidden");
+      });
+      const RANDOM_IMAGES = [
+        "images/pic1.jpeg",
+        "images/pic2.jpeg",
+        "images/pic3.jpeg",
+        "images/pic4.jpeg",
+        "images/pic5.jpeg",
+        "images/pic6.jpeg",
+        "images/pic7.jpeg",
+        "images/pic8.jpeg",
+        "images/pic9.jpeg",
+        "images/pic10.jpeg"
+      ];
+
+      const randomImgEl = document.getElementById("random-pic-img");
+      const randomFrameEl = document.getElementById("random-pic-frame");
+
+      if (RANDOM_IMAGES.length > 0 && randomImgEl) {
+        const chosenSrc = RANDOM_IMAGES[Math.floor(Math.random() * RANDOM_IMAGES.length)];
+        randomImgEl.src = chosenSrc;
+
+        randomImgEl.addEventListener("error", () => {
+          randomFrameEl.innerHTML =
+            '<span style="color:#d8cbb0;font-size:0.62rem;text-align:center;padding:0.35rem;line-height:1.25;">[NO FILE]<br>' +
+            chosenSrc.replace(/</g, "&lt;") +
+            "</span>";
+        });
+      }
+
+      
+      const members = [
+        { name: "Daffy", deceased: true },
+        { name: "Sal", deceased: false },
+        { name: "Bugs", deceased: false },
+        { name: "Étienne", deceased: false },
+        { name: "Françoise", deceased: false },
+        { name: "Keaty", deceased: false },
+        { name: "Jed", deceased: false },
+        { name: "Gregorio", deceased: false },
+        { name: "Unhygienix", deceased: false },
+        { name: "Cassie", deceased: false },
+        { name: "Jesse", deceased: false },
+        { name: "Karl", deceased: false },
+        { name: "Sten", deceased: false },
+        { name: "Christo", deceased: true }
+      ];
+
+      const directoryList = document.getElementById("lagoon-directory");
+
+      members.forEach((member, idx) => {
+        const li = document.createElement("li");
+        li.className = "directory-item" + (member.deceased ? " crossed" : "");
+        const pupilOffset = (idx % 3) - 1;
+        li.innerHTML = `
+          <div class="eye-thumb" aria-hidden="true">
+            <svg viewBox="0 0 30 18">
+              <path d="M2,9 Q15,0 28,9 Q15,18 2,9 Z" fill="none" stroke="#1f1912" stroke-width="1.8"/>
+              <circle cx="${15 + pupilOffset}" cy="9" r="3.2" fill="#1f1912"/>
+            </svg>
+          </div>
+          <span>${member.name}</span>
+        `;
+        directoryList.appendChild(li);
+      });
+
+      
+      const validLaws = {
+        "john-boy": {
+          title: "'Night John-Boy",
+          summary:
+            "Every night in the dark longhouse, someone calls out \"'Night John-Boy,\" triggering a chain of goodnights until every single person is named. It acts as a nightly roll call to ensure everyone is accounted for and loyal."
+        },
+        "night john-boy": {
+          title: "'Night John-Boy",
+          summary:
+            "Every night in the dark longhouse, someone calls out \"'Night John-Boy,\" triggering a chain of goodnights until every single person is named. It acts as a nightly roll call to ensure everyone is accounted for and loyal."
+        },
+        "dmz": {
+          title: "The DMZ & Jungle Vocabulary",
+          summary:
+            "Above the waterfall, distances become 'klicks', leading becomes 'taking point', and the ridge bordering the armed Thai cannabis plantations becomes 'the DMZ'."
+        },
+        "quarantine": {
+          title: "Quarantine (The Tent in the Woods)",
+          summary:
+            "Do not ruin the atmosphere. When the Swedes were mauled by a shark, keeping them in the longhouse meant confronting blood and death—so they were moved out of sight."
+        },
+        "secret": {
+          title: "The Secrecy Pact & Fire Ban",
+          summary:
+            "No campfires after dark so low-flying planes from Ko Samui won't spot the smoke, and the canopy is tied to hide the clearing from above."
+        },
+        "fire ban": {
+          title: "The Canopy & The Fire Ban",
+          summary:
+            "No campfires after dark; low-flying planes from Ko Samui might spot the smoke."
+        },
+        "rice run": {
+          title: "The Rice Run",
+          summary:
+            "Only designated runners are permitted to return to the mainland for supplies under strict orders never to reveal the lagoon or bring back unauthorized newcomers."
+        },
+        "fng": {
+          title: "FNG (Fucking New Guy)",
+          summary:
+            "New arrivals are watched closely until they prove they won't compromise secrecy or disrupt the camp's fragile balance."
+        }
+      };
+
+      const searchForm = document.getElementById("law-search-form");
+      const searchInput = document.getElementById("law-search-input");
+      const searchFeedback = document.getElementById("search-feedback");
+
+      const modal = document.getElementById("archive-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalText = document.getElementById("modal-text");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalText.innerHTML = htmlContent;
+        modal.classList.add("active");
+      }
+
+      modalCloseBtn.addEventListener("click", () => modal.classList.remove("active"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("active");
+      });
+
+      searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const normalized = searchInput.value.trim().toLowerCase();
+
+        if (!normalized) {
+          searchFeedback.textContent = "Law does not exist.";
+          return;
+        }
+
+        const matchedKey = Object.keys(validLaws).find(
+          (key) => normalized === key || normalized.includes(key)
+        );
+
+        if (matchedKey) {
+          const law = validLaws[matchedKey];
+          searchFeedback.innerHTML = `Rule verified. <span class="verified-link" id="open-verified-law">Click here to learn about ${law.title}.</span>`;
+          document.getElementById("open-verified-law").addEventListener("click", () => {
+            openModal(`THE CODE // ${law.title}`, `<p>${law.summary}</p>`);
+          });
+        } else {
+          searchFeedback.textContent = "Law does not exist.";
+        }
+      });
+
+      
+      const order = ["index", "quiz", "dossier", "code", "gameover"];
+      document.addEventListener("keydown", (e) => {
+        if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === "ArrowRight") location.href = order[1] + ".html";
+      });
+    })();
+  </script>
+</body>
+</html>

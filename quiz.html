@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>"Traveler or Tourist?" Quiz</title>
+  <style>
+    
+    :root {
+      --cork-base: #9c6b3b;
+      --guide-paper: #efe8d5;
+      --guide-blue: #184e77;
+      --guide-blue-dark: #0f334f;
+      --coffee-stain: rgba(94, 53, 18, 0.22);
+      --sweat-stain: rgba(173, 158, 122, 0.35);
+      --ink-black: #181715;
+      --blood-red: #8a1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      overflow-x: hidden;
+
+      background-color: var(--cork-base);
+      background-image:
+        radial-gradient(rgba(45, 25, 8, 0.32) 1px, transparent 0),
+        radial-gradient(rgba(225, 180, 125, 0.25) 1px, transparent 0),
+        radial-gradient(ellipse at center, transparent 40%, rgba(28, 15, 4, 0.72) 100%),
+        repeating-linear-gradient(45deg, rgba(60, 35, 12, 0.08) 0px, rgba(60, 35, 12, 0.08) 2px, transparent 2px, transparent 6px);
+      background-size: 18px 18px, 23px 23px, 100% 100%, 12px 12px;
+      background-position: 0 0, 9px 11px, 0 0, 0 0;
+      border: 14px solid #3a2312;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      color: var(--ink-black);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      padding: 1.5rem 1.5rem 3.5rem;
+    }
+
+    
+
+    .top-nav-bar {
+      max-width: 880px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-pin-btn {
+      background: #f4f1ea;
+      color: #181715;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #333;
+      box-shadow: 2px 4px 7px rgba(0, 0, 0, 0.5);
+      transform: rotate(-1.5deg);
+      transition: transform 0.15s ease;
+    }
+
+    .back-pin-btn:hover {
+      transform: rotate(0deg) scale(1.03);
+      background: #fff;
+    }
+
+    .mini-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .mini-tab {
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #161512;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-tab.active { background: #e8c568; transform: translateY(-2px); }
+    .mini-tab:nth-child(2) { background: #d98a7c; }
+    .mini-tab:nth-child(3) { background: #9ab8a8; }
+    .mini-tab:nth-child(4) { background: #b5b2c2; }
+
+    
+    .guidebook-page {
+      overflow: hidden;
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: var(--guide-paper);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(168, 134, 78, 0.25) 0%, transparent 45%),
+        radial-gradient(ellipse at bottom right, rgba(130, 96, 48, 0.3) 0%, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.015) 0px,
+          rgba(0, 0, 0, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      padding: 2.6rem 2.6rem 3.4rem;
+      position: relative;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+      clip-path: polygon(
+        0.8% 0%, 100% 0%, 100% 98.2%, 96% 99.4%, 91% 98%, 85% 99.6%,
+        79% 98.1%, 72% 99.5%, 64% 98.3%, 57% 99.7%, 49% 98%, 41% 99.4%,
+        33% 98.2%, 25% 99.6%, 17% 98%, 9% 99.3%, 2% 98.2%,
+        0% 90%, 1.1% 82%, 0.2% 74%, 1.2% 66%, 0.1% 58%, 1% 50%,
+        0.2% 42%, 1.1% 34%, 0.1% 26%, 1% 18%, 0.2% 10%
+      );
+    }
+
+    .pushpin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 30;
+      box-shadow: 2px 4px 5px rgba(0, 0, 0, 0.65), inset -3px -3px 5px rgba(0, 0, 0, 0.45), inset 3px 3px 4px rgba(255, 255, 255, 0.6);
+    }
+    .pin-red { background: radial-gradient(circle at 35% 35%, #ff5e5e, #9e0b0b); }
+    .pin-yellow { background: radial-gradient(circle at 35% 35%, #ffe66d, #b88b00); }
+
+    .coffee-ring {
+      position: absolute;
+      top: 22px;
+      right: 34px;
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      border: 6px solid rgba(92, 50, 16, 0.24);
+      box-shadow:
+        inset 0 0 12px rgba(92, 50, 16, 0.18),
+        0 0 6px rgba(92, 50, 16, 0.16),
+        14px 18px 0 -4px rgba(92, 50, 16, 0.08);
+      pointer-events: none;
+      z-index: 5;
+      transform: rotate(18deg);
+    }
+
+    .coffee-ring::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 2px dashed rgba(78, 40, 10, 0.22);
+    }
+
+    .sweat-smudge {
+      position: absolute;
+      top: 110px;
+      left: 38px;
+      width: 240px;
+      height: 110px;
+      background: radial-gradient(ellipse at center, rgba(166, 148, 108, 0.34) 0%, rgba(166, 148, 108, 0.12) 55%, transparent 75%);
+      border-radius: 50%;
+      transform: rotate(-11deg);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    
+    .lp-header {
+      border-bottom: 4px solid var(--guide-blue);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.8rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .lp-running-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Arial Narrow", Arial, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--guide-blue);
+      text-transform: uppercase;
+      border-bottom: 1px solid #9c9482;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .lp-badge {
+      background: var(--guide-blue);
+      color: #ffffff;
+      padding: 2px 7px;
+      letter-spacing: 1px;
+    }
+
+    .lp-title-block {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .lp-main-title {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      color: var(--guide-blue-dark);
+      letter-spacing: 1.5px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .lp-subtitle {
+      font-family: "Times New Roman", Times, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #36322b;
+      margin-top: 0.35rem;
+    }
+
+
+    .margin-scrawl {
+      font-family: "Brush Script MT", "Comic Sans MS", cursive;
+      color: var(--blood-red);
+      font-size: 1.15rem;
+      transform: rotate(-3deg);
+      border: 1px dashed rgba(138, 28, 28, 0.5);
+      padding: 0.25rem 0.6rem;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    
+    .quiz-intro-note {
+      background: rgba(24, 78, 119, 0.08);
+      border-left: 4px solid var(--guide-blue);
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-bottom: 1.8rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .question-block {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.35rem;
+      border-bottom: 1px dashed #a89f8c;
+      position: relative;
+      z-index: 10;
+    }
+
+    .question-num {
+      display: inline-block;
+      background: var(--guide-blue);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      font-size: 0.74rem;
+      padding: 2px 6px;
+      margin-bottom: 0.4rem;
+      letter-spacing: 1px;
+    }
+
+    .question-prompt {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #141311;
+      margin-bottom: 0.85rem;
+      line-height: 1.3;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid #b5ac99;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .option-label:hover {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: var(--guide-blue);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--guide-blue);
+      cursor: pointer;
+    }
+
+    .option-label.selected {
+      background: rgba(24, 78, 119, 0.12);
+      border-color: var(--guide-blue);
+      font-weight: bold;
+    }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .evaluate-btn {
+      background: #181715;
+      color: #efe8d5;
+      border: 2px solid #181715;
+      padding: 0.85rem 1.75rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 3px 4px 0px var(--guide-blue);
+      transition: transform 0.1s ease;
+    }
+
+    .evaluate-btn:hover {
+      background: var(--blood-red);
+      border-color: var(--blood-red);
+    }
+
+    .evaluate-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 2px 0px var(--guide-blue);
+    }
+
+    .validation-msg {
+      color: var(--blood-red);
+      font-weight: bold;
+      font-size: 0.86rem;
+    }
+
+    
+    #verdict-box {
+      display: none;
+      margin-top: 2.2rem;
+      padding: 1.8rem 1.8rem 2rem;
+      background: #171614;
+      color: #eae4d3;
+      border: 2px solid #000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 20;
+      animation: inkBleed 0.85s ease forwards;
+    }
+
+    #verdict-box.visible {
+      display: block;
+    }
+
+    @keyframes inkBleed {
+      0% { opacity: 0; filter: blur(4px); transform: translateY(8px); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    .verdict-stamp {
+      display: inline-block;
+      border: 2px solid var(--blood-red);
+      color: #ff6b6b;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      padding: 2px 8px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .verdict-headline {
+      font-family: "Times New Roman", Times, serif;
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid #444;
+      padding-bottom: 0.5rem;
+    }
+
+    .verdict-monologue {
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: #dfd9c8;
+    }
+
+    .verdict-monologue p + p {
+      margin-top: 1.1rem;
+    }
+
+    .dissolve-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px dashed #555;
+      font-size: 0.85rem;
+      color: #a8a090;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .retake-btn {
+      background: transparent;
+      color: #eae4d3;
+      border: 1px solid #888;
+      padding: 0.4rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .retake-btn:hover {
+      background: #eae4d3;
+      color: #171614;
+    }
+
+    @media (max-width: 640px) {
+      .guidebook-page {
+        padding: 1.8rem 1.3rem 2.6rem;
+      }
+      .coffee-ring {
+        width: 100px;
+        height: 100px;
+        top: 12px;
+        right: 12px;
+      }
+    }
+  
+    
+html{scroll-behavior:smooth}
+::selection{background:#c22525;color:#fff}
+
+
+body::after{
+  content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite;
+}
+
+
+body{animation:arrive .55s ease-out both}
+@keyframes arrive{from{opacity:0;filter:brightness(2.2) blur(2px)}to{opacity:1;filter:none}}
+
+
+.rv{opacity:0;transform:translateY(14px) rotate(var(--r,0deg));transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}
+
+.mini-tab,.back-pin-btn,.file-tab{transition:transform .15s ease,box-shadow .15s ease}
+.mini-tab:hover,.file-tab:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:3px 6px 10px rgba(0,0,0,.5)}
+.mini-tab:active,.back-pin-btn:active{transform:translateY(1px)}
+a:focus-visible{outline:2px dashed #f2c14e;outline-offset:3px}
+
+.rule-card{transition:background .2s,border-color .2s,transform .2s}
+.rule-card:hover{background:rgba(255,255,255,.11);border-color:rgba(242,193,78,.7);transform:translateX(4px)}
+
+.next-file{display:flex;justify-content:space-between;gap:1rem;max-width:1020px;margin:2.2rem auto 0;
+  font:900 .8rem "Courier New",monospace;letter-spacing:1px}
+.next-file a{color:inherit;text-decoration:none;padding:.5rem .9rem;background:#f4f1ea;color:#181715;
+  border:1px solid #222;box-shadow:2px 4px 7px rgba(0,0,0,.5);transition:transform .15s}
+.next-file a:hover{transform:rotate(-1deg) scale(1.03)}
+.next-file span{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  body,body::after,.rv{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav-bar" aria-label="Archive Navigation">
+    <a href="index.html" class="back-pin-btn">&larr; RETURN TO CORKBOARD</a>
+    <div class="mini-tabs">
+      <a href="quiz.html" class="mini-tab active">[ THE QUIZ ]</a>
+      <a href="dossier.html" class="mini-tab">[ DOSSIER OF THE FALLEN ]</a>
+      <a href="code.html" class="mini-tab">[ THE CODE ]</a>
+      <a href="gameover.html" class="mini-tab">[ GAME OVER ]</a>
+    </div>
+  </nav>
+
+  <main class="guidebook-page">
+    <div class="pushpin pin-red" style="top: 14px; left: 22px;"></div>
+    <div class="pushpin pin-yellow" style="top: 14px; right: 24px;"></div>
+
+    <div class="coffee-ring" aria-hidden="true"></div>
+    <div class="sweat-smudge" aria-hidden="true"></div>
+
+    <header class="lp-header">
+      <div class="lp-running-head">
+        <span><span class="lp-badge">LONELY PLANET</span> &nbsp; THAILAND &bull; GULF COAST (4TH ED.)</span>
+        <span>PAGE 412 // TORN</span>
+      </div>
+
+      <div class="lp-title-block">
+        <div>
+          <h1 class="lp-main-title">"Traveler or Tourist?"</h1>
+          
+        </div>
+        <div class="margin-scrawl">"Burn this page before you board." — R.</div>
+      </div>
+    </header>
+
+    <div class="quiz-intro-note">
+      <strong>Everyone on Khao San Road claims they hate tourists. Answer the five questions before you step onto the ferry.</strong> 
+    </div>
+
+    <form id="travel-quiz-form">
+      <div class="question-block">
+        <span class="question-num">QUESTION 01</span>
+        <h2 class="question-prompt">1. Someone asks you for directions to a hidden waterfall you found yesterday. How do you answer?</h2>
+        <div class="options-list">
+          <label class="option-label">
+            <input type="radio" name="q1" value="traveler" />
+            <span>Give them the wrong trailhead so the place stays empty.</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="q1" value="tourist" />
+            <span>Drop a pin on their map and tell them to go before noon because it's less crowded in the morning.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <span class="question-num">QUESTION 02</span>
+        <h2 class="question-prompt">2. You get violently sick from street food three days into the trip. What do you do?</h2>
+        <div class="options-list">
+          <label class="option-label">
+            <input type="radio" name="q2" value="tourist" />
+            <span>Check into an air-conditioned hotel with room service until my stomach recovers. I didn’t fly across the world to suffer.</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="q2" value="traveler" />
+            <span>Treat the fever like a badge of honor, because getting sick proves I’m actually living like a local.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <span class="question-num">QUESTION 03</span>
+        <h2 class="question-prompt">3. You walk into a beach bar and hear people quoting the exact same travel book you have in your bag.</h2>
+        <div class="options-list">
+          <label class="option-label">
+            <input type="radio" name="q3" value="traveler" />
+            <span>Quietly bury the book at the bottom of your pack and pretend you found this town purely by instinct.</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="q3" value="tourist" />
+            <span>Pull your copy out and compare notes since you’re all following the same trail anyway.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- QUESTION 4 -->
+      <div class="question-block">
+        <span class="question-num">QUESTION 04</span>
+        <h2 class="question-prompt">4. On a hike, someone in the group gets injured miles away from a hospital. What matters most in that moment?</h2>
+        <div class="options-list">
+          <label class="option-label">
+            <input type="radio" name="q4" value="tourist" />
+            <span>Getting them to an actual doctor immediately, even if it means not finishing the hike.</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="q4" value="traveler" />
+            <span> Convinving youself and everyone that they can finish the hike, and you can bring them to the doctors later. Don't ruin the hike.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <span class="question-num">QUESTION 05</span>
+        <h2 class="question-prompt">5. When you look at the photos on your camera roll on the flight home, what do you actually see?</h2>
+        <div class="options-list">
+          <label class="option-label">
+            <input type="radio" name="q5" value="traveler" />
+            <span>Pictures with zero other people in them, so everyone back home thinks I had the whole country to myself.</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="q5" value="tourist" />
+            <span>Group shots at crowded parties and overpriced resorts. It's proof I had a great time.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="quiz-actions">
+        <button type="submit" class="evaluate-btn">[ CALCULATE VERDICT ]</button>
+        <span class="validation-msg" id="validation-msg" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <section id="verdict-box" aria-live="polite">
+      <div class="verdict-stamp" id="verdict-stamp">CLASSIFICATION COMPLETE</div>
+      <h2 class="verdict-headline" id="verdict-headline"></h2>
+      <div class="verdict-monologue" id="verdict-monologue"></div>
+
+      <div class="dissolve-footer">
+        <span>Same rot. Different excuses.</span>
+        <button type="button" class="retake-btn" id="retake-btn">[ RESET ASSESSMENT ]</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById("travel-quiz-form");
+      const validationMsg = document.getElementById("validation-msg");
+      const verdictBox = document.getElementById("verdict-box");
+      const verdictStamp = document.getElementById("verdict-stamp");
+      const verdictHeadline = document.getElementById("verdict-headline");
+      const verdictMonologue = document.getElementById("verdict-monologue");
+      const retakeBtn = document.getElementById("retake-btn");
+
+      // Highlight selected radio row
+      document.querySelectorAll('.option-label input[type="radio"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          const groupName = radio.name;
+          document.querySelectorAll(`input[name="${groupName}"]`).forEach((input) => {
+            input.closest(".option-label").classList.remove("selected");
+          });
+          radio.closest(".option-label").classList.add("selected");
+          validationMsg.textContent = "";
+        });
+      });
+
+      const outcomes = {
+        tourist: {
+          stamp: "RESULT // TOURIST",
+          paragraphs: [
+            "You eat banana pancakes. You take the guided tour to Ko Phelong. You go home with a tan and a photo album. I used to look down on people like you because you seemed loud and careless.",
+            "At least you’re honest about what you are. You buy a ticket, destroy the places everyone already knows, and leave. You aren't pretending to discover a secret world and you're not destroying a hidden world trying to keep it to yourself."
+          ]
+        },
+        traveler: {
+          stamp: "RESULT // \"TRAVELER\"",
+          paragraphs: [
+            "You feel it too, right? That disgusting taste in your mouth when you walk down Khao San Road and see air-conditioned phone booths and people eating banana pancakes. You think you’re better than them because you want something raw, something nobody else gets to touch.",
+            "I used to call myself a traveler too. It took me a long time to admit that wer're forcing our fantasies onto someone else's home like its a playground. So, the second we find \"paradise\" we build a fence around it and rot from the inside out."
+          ]
+        }
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        let travelerScore = 0;
+        let touristScore = 0;
+
+        for (let i = 1; i <= 5; i++) {
+          const chosen = form.querySelector(`input[name="q${i}"]:checked`);
+          if (!chosen) {
+            validationMsg.textContent = `Answer all 5 questions first (Question 0${i} is blank).`;
+            return;
+          }
+          if (chosen.value === "traveler") {
+            travelerScore++;
+          } else {
+            touristScore++;
+          }
+        }
+
+        const resultKey = travelerScore > touristScore ? "traveler" : "tourist";
+        const data = outcomes[resultKey];
+
+        verdictStamp.textContent = data.stamp;
+        verdictHeadline.textContent = data.headline;
+        verdictMonologue.innerHTML = data.paragraphs.map((p) => `<p>${p}</p>`).join("");
+
+        verdictBox.classList.remove("visible");
+        void verdictBox.offsetWidth; 
+        verdictBox.classList.add("visible");
+
+        verdictBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      retakeBtn.addEventListener("click", () => {
+        form.reset();
+        document.querySelectorAll(".option-label").forEach((lbl) => lbl.classList.remove("selected"));
+        verdictBox.classList.remove("visible");
+        validationMsg.textContent = "";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var order = ["index", "quiz", "dossier", "code", "gameover"];
+  var names = { index: "Corkboard", quiz: "The Quiz", dossier: "Dossier", code: "The Code", gameover: "Game Over" };
+  var here = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  var i = order.indexOf(here);
+
+  var targets = document.querySelectorAll(".rule-card,.analysis-sidebar,.column-panel,.reflection-body p,.game-over-quote");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(function (t, n) {
+      var r = getComputedStyle(t).transform;
+      t.classList.add("rv");
+      t.style.transitionDelay = (n % 3) * 80 + "ms";
+      io.observe(t);
+    });
+  }
+
+  if (i > 0) {
+    var prev = order[i - 1], next = order[i + 1];
+    var nav = document.createElement("div");
+    nav.className = "next-file";
+    nav.innerHTML =
+      '<a href="' + prev + '.html">&larr; ' + names[prev] + "</a><span></span>" +
+      (next ? '<a href="' + next + '.html">' + names[next] + " &rarr;</a>" : "");
+    document.body.appendChild(nav);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || i < 0) return;
+    if (e.key === "ArrowRight" && order[i + 1]) location.href = order[i + 1] + ".html";
+    if (e.key === "ArrowLeft" && i > 0) location.href = order[i - 1] + ".html";
+  });
+})();
+  </script>
+</body>
+</html>

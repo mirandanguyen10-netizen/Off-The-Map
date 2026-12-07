@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossier of the Fallen</title>
+  <style>
+    
+    :root {
+      --cork-base: #9c6b3b;
+      --folder-manila: #e6dfcb;
+      --folder-shadow: #b8af9b;
+      --paper-white: #f5f4ef;
+      --ink-black: #181715;
+      --blood-red: #8a1c1c;
+      --police-blue: #1c2b3d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      overflow-x: clip;
+      background-color: var(--cork-base);
+      background-image:
+        radial-gradient(rgba(45, 25, 8, 0.32) 1px, transparent 0),
+        radial-gradient(rgba(225, 180, 125, 0.25) 1px, transparent 0),
+        radial-gradient(ellipse at center, transparent 40%, rgba(28, 15, 4, 0.72) 100%),
+        repeating-linear-gradient(45deg, rgba(60, 35, 12, 0.08) 0px, rgba(60, 35, 12, 0.08) 2px, transparent 2px, transparent 6px);
+      background-size: 18px 18px, 23px 23px, 100% 100%, 12px 12px;
+      background-position: 0 0, 9px 11px, 0 0, 0 0;
+      border: 14px solid #3a2312;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      color: var(--ink-black);
+      font-family: "Courier New", Courier, monospace;
+      height: 110vh;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+
+    
+    .top-nav-bar {
+      max-width: 1000px;
+      margin: 0 auto 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-pin-btn {
+      background: #f4f1ea;
+      color: #181715;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #333;
+      box-shadow: 2px 4px 7px rgba(0, 0, 0, 0.5);
+      transform: rotate(-1.5deg);
+      transition: transform 0.15s ease;
+    }
+
+    .back-pin-btn:hover {
+      transform: rotate(0deg) scale(1.03);
+      background: #fff;
+    }
+
+    .mini-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .mini-tab {
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #161512;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-tab:nth-child(1) { background: #e8c568; }
+    .mini-tab.active { background: #d98a7c; transform: translateY(-2px); }
+    .mini-tab:nth-child(3) { background: #9ab8a8; }
+    .mini-tab:nth-child(4) { background: #b5b2c2; }
+
+    .dossier-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: var(--folder-manila);
+      border: 3px solid #7c6f52;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75);
+      padding: 2.8rem 2.8rem 3.5rem;
+      position: relative;
+    }
+
+    .pushpin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 30;
+      box-shadow: 2px 4px 5px rgba(0, 0, 0, 0.65), inset -3px -3px 5px rgba(0, 0, 0, 0.45), inset 3px 3px 4px rgba(255, 255, 255, 0.6);
+    }
+    .pin-red { background: radial-gradient(circle at 35% 35%, #ff5e5e, #9e0b0b); }
+    .pin-black { background: radial-gradient(circle at 35% 35%, #666, #111); }
+    .pin-yellow { background: radial-gradient(circle at 35% 35%, #ffe66d, #b88b00); }
+
+    .tape {
+      position: absolute;
+      background: rgba(235, 224, 192, 0.72);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      border-left: 1px dashed rgba(0,0,0,0.12);
+      border-right: 1px dashed rgba(0,0,0,0.12);
+      z-index: 20;
+    }
+
+    .dossier-header {
+      border-bottom: 3px solid var(--ink-black);
+      padding-bottom: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .classification-stamp {
+      display: inline-block;
+      border: 2px solid var(--blood-red);
+      color: var(--blood-red);
+      font-weight: 900;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      padding: 3px 8px;
+      transform: rotate(-1.5deg);
+      margin-bottom: 0.75rem;
+    }
+
+    .dossier-title {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+      letter-spacing: 2px;
+      color: var(--ink-black);
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .richard-warning-box {
+      background: rgba(24, 23, 21, 0.05);
+      border-left: 4px solid var(--blood-red);
+      padding: 1.1rem 1.3rem;
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: #2b2823;
+      position: relative;
+    }
+
+    .richard-warning-box strong {
+      color: var(--blood-red);
+      font-family: "Times New Roman", Times, serif;
+    }
+    .character-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+      margin-top: 2rem;
+    }
+.char-card {
+  display: grid;
+  grid-template-columns: 200px 1fr 200px;
+  gap: 1.8rem;
+  align-items: start;
+}
+
+.char-card:nth-child(odd) .char-details {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+.char-card:nth-child(odd) .polaroid-frame {
+  grid-column: 3;
+  grid-row: 1;
+  transform: rotate(2deg);
+}
+
+.char-card:nth-child(even) .polaroid-frame {
+  grid-column: 1;
+  grid-row: 1;
+  transform: rotate(-2.5deg);
+}
+.char-card:nth-child(even) .char-details {
+  grid-column: 2 / 4;
+  grid-row: 1;
+}
+
+    @media (max-width: 768px) {
+      .char-card {
+    grid-template-columns: 1fr;
+  }
+  .char-card:nth-child(n) .char-details,
+  .char-card:nth-child(n) .polaroid-frame {
+    grid-column: 1;
+    grid-row: auto;
+  }
+    }
+
+    .polaroid-frame {
+      background: #faf9f5;
+      border: 1px solid #d4cebe;
+      padding: 10px 10px 14px;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.22);
+      transform: rotate(-2.5deg);
+      position: relative;
+    }
+
+    .char-card:nth-child(even) .polaroid-frame {
+      transform: rotate(2deg);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      height: 160px;
+      background: #2a2825;
+      border: 1px solid #444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .polaroid-img::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 80%, rgba(186, 154, 102, 0.55) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .polaroid-caption {
+      text-align: center;
+      font-size: 0.68rem;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+      color: #444;
+      font-weight: bold;
+    }
+
+    .char-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .char-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--ink-black);
+      padding-bottom: 0.35rem;
+    }
+
+    .char-name {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: 1.55rem;
+      letter-spacing: 1px;
+      color: #141311;
+    }
+
+    .char-role {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--blood-red);
+      letter-spacing: 0.5px;
+      background: rgba(138, 28, 28, 0.08);
+      padding: 2px 6px;
+      border: 1px dashed rgba(138, 28, 28, 0.3);
+    }
+
+    .char-entry-text {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: #24221e;
+    }
+
+    .char-entry-text p + p {
+      margin-top: 0.75rem;
+    }
+  
+html{scroll-behavior:smooth}
+::selection{background:#c22525;color:#fff}
+
+body::after{
+  content:"";position:fixed;inset:-50%;z-index:9999;pointer-events:none;opacity:.14;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}
+  60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}
+}
+
+body{animation:arrive .55s ease-out both}
+@keyframes arrive{from{opacity:0;filter:brightness(2.2) blur(2px)}to{opacity:1;filter:none}}
+
+.rv{opacity:0;transform:translateY(14px) rotate(var(--r,0deg));transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}
+
+.mini-tab,.back-pin-btn,.file-tab{transition:transform .15s ease,box-shadow .15s ease}
+.mini-tab:hover,.file-tab:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:3px 6px 10px rgba(0,0,0,.5)}
+.mini-tab:active,.back-pin-btn:active{transform:translateY(1px)}
+a:focus-visible{outline:2px dashed #f2c14e;outline-offset:3px}
+
+.rule-card{transition:background .2s,border-color .2s,transform .2s}
+.rule-card:hover{background:rgba(255,255,255,.11);border-color:rgba(242,193,78,.7);transform:translateX(4px)}
+
+.next-file{display:flex;justify-content:space-between;gap:1rem;max-width:1020px;margin:2.2rem auto 0;
+  font:900 .8rem "Courier New",monospace;letter-spacing:1px}
+.next-file a{color:inherit;text-decoration:none;padding:.5rem .9rem;background:#f4f1ea;color:#181715;
+  border:1px solid #222;box-shadow:2px 4px 7px rgba(0,0,0,.5);transition:transform .15s}
+.next-file a:hover{transform:rotate(-1deg) scale(1.03)}
+.next-file span{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  body,body::after,.rv{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav-bar" aria-label="Archive Navigation">
+    <a href="index.html" class="back-pin-btn">&larr; RETURN TO CORKBOARD</a>
+    <div class="mini-tabs">
+      <a href="quiz.html" class="mini-tab">[ THE QUIZ ]</a>
+      <a href="dossier.html" class="mini-tab active">[ DOSSIER OF THE FALLEN ]</a>
+      <a href="code.html" class="mini-tab">[ THE CODE ]</a>
+      <a href="gameover.html" class="mini-tab">[ GAME OVER ]</a>
+    </div>
+  </nav>
+
+  <main class="dossier-wrapper">
+    <div class="pushpin pin-red" style="top: 16px; left: 24px;"></div>
+    <div class="pushpin pin-black" style="top: 16px; right: 26px;"></div>
+
+    <header class="dossier-header">
+      <div class="classification-stamp">RESTRICTED // INCIDENT FILES</div>
+      <h1 class="dossier-title">Dossier of the Fallen</h1>
+
+      <div class="richard-warning-box">
+        <div class="tape" style="width: 55px; height: 16px; top: -8px; left: 20px; transform: rotate(-2deg);"></div>
+        <p>
+          These are the people who built the beach, ran it, and eventually bled for it. Read their files carefully. Ask yourself if you recognize them in your own life: the charming leader, the egotistical guy, or the "perfect" couple. If any of them remind you of someone you know: <strong>RUN</strong>.
+        </p>
+      </div>
+    </header>
+
+    <div class="character-list">
+
+      <article class="char-card">
+        <div class="tape" style="width: 65px; height: 18px; top: -9px; left: 50%; transform: translateX(-50%) rotate(1.5deg);"></div>
+        
+        <div class="polaroid-frame">
+          <div class="polaroid-img" aria-hidden="true">
+            <div class="polaroid-img">
+  <img
+    src="images/map.jpg"
+    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+  />
+</div>
+          </div>
+          <div class="polaroid-caption">DAFFY DUCK</div>
+        </div>
+
+        <div class="char-details">
+          <div class="char-header-row">
+            <h2 class="char-name">DAFFY DUCK</h2>
+            <span class="char-role">The Ghost of A Founder </span>
+          </div>
+          <div class="char-entry-text">
+            <p>
+              He drew the map, then slit his wrists in a Khao San guesthouse. After spending years running from tourists, he named the island "Year Zero" and stayed until he couldn't stand what it had turned into.
+            </p>
+            <p>
+              He handed me the map knowing what it would do, and checked out before dealing with the fallout. I wonder if he knew all the mess I'd cause, would he still give me the map?
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="char-card">
+        <div class="tape" style="width: 70px; height: 18px; top: -9px; right: 35px; transform: rotate(-2deg);"></div>
+        
+        <div class="polaroid-frame">
+          <div class="polaroid-img" aria-hidden="true">
+            <div class="polaroid-img">
+  <img
+    src="images/sal.jpg"
+    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+  />
+</div>
+          </div>
+          <div class="polaroid-caption">SAL &amp; BUGS</div>
+        </div>
+
+        <!-- Details -->
+        <div class="char-details">
+          <div class="char-header-row">
+            <h2 class="char-name">SAL &amp; BUGS</h2>
+            <span class="char-role">The Architect &amp; The Enforcer</span>
+          </div>
+          <div class="char-entry-text">
+            <p>
+              Sal talks calmly and uses your first name to make you feel singled out while controlling everything in camp. Bugs is her carpenter, a humorless guy who acts like building bamboo huts makes him some architectural genius. 
+            </p>
+            <p>
+              They run the camp like a quiet dictatorship. As soon as protecting the island's secrecy means ignoring real suffering, they do it without hesitation.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="char-card">
+        <div class="tape" style="width: 60px; height: 18px; top: -8px; left: 40px; transform: rotate(1deg);"></div>
+        
+        <div class="polaroid-frame">
+          <div class="polaroid-img" aria-hidden="true">
+            <div class="polaroid-img">
+  <img
+    src="images/mana5280-Uh5WDkkbQyQ-unsplash.jpg"
+    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+  />
+</div>
+          </div>
+          <div class="polaroid-caption">&Eacute;TIENNE &amp; FRAN&Ccedil;OISE</div>
+        </div>
+
+        <!-- Details -->
+        <div class="char-details">
+          <div class="char-header-row">
+            <h2 class="char-name">&Eacute;TIENNE &amp; FRAN&Ccedil;OISE</h2>
+            <span class="char-role">The Golden Couple</span>
+          </div>
+          <div class="char-entry-text">
+            <p>
+              Young, French, and good-looking. That's a combination that makes you feel like an intrusion when you're standing near them. They treat the whole thing like a romantic movie and they're untouchable.
+            </p>
+            <p>
+              They didn't realize that when you strip away the outside world, even the prettiest illusions crack under pressure.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="char-card">
+        <div class="tape" style="width: 65px; height: 18px; top: -9px; left: 120px; transform: rotate(-1.5deg);"></div>
+        
+        <div class="polaroid-frame">
+          <div class="polaroid-img" aria-hidden="true">
+            <div class="polaroid-img">
+  <img
+    src="images/long.jpg"
+    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+  />
+</div>
+          </div>
+          <div class="polaroid-caption">THE SWEDES</div>
+        </div>
+
+        <div class="char-details">
+          <div class="char-header-row">
+            <h2 class="char-name">THE SWEDES (Karl, Sten, Christo)</h2>
+            <span class="char-role">The Casualties</span>
+          </div>
+          <div class="char-entry-text">
+            <p>
+              "The three blond musketeers". Before the shark attack, they were the golden boys of the lagoon. They always caught the biggest fish and laughed the loudest. 
+            </p>
+            <p>
+              Once Christo dies and Sten and Karl are wrecked, Sal treats their pain like a threat to the camp's mood and gets them shoved into a jungle tent. Karl ends up isolated and unwanted on an island that only cares about staying secret.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      
+    </div>
+  </main>
+  <script>
+(function () {
+  "use strict";
+  var order = ["index", "quiz", "dossier", "code", "gameover"];
+  var names = { index: "Corkboard", quiz: "The Quiz", dossier: "Dossier", code: "The Code", gameover: "Game Over" };
+  var here = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  var i = order.indexOf(here);
+
+  var targets = document.querySelectorAll(".rule-card,.analysis-sidebar,.column-panel,.reflection-body p,.game-over-quote");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(function (t, n) {
+      var r = getComputedStyle(t).transform;
+      t.classList.add("rv");
+      t.style.transitionDelay = (n % 3) * 80 + "ms";
+      io.observe(t);
+    });
+  }
+
+  if (i > 0) {
+    var prev = order[i - 1], next = order[i + 1];
+    var nav = document.createElement("div");
+    nav.className = "next-file";
+    nav.innerHTML =
+      '<a href="' + prev + '.html">&larr; ' + names[prev] + "</a><span></span>" +
+      (next ? '<a href="' + next + '.html">' + names[next] + " &rarr;</a>" : "");
+    document.body.appendChild(nav);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || i < 0) return;
+    if (e.key === "ArrowRight" && order[i + 1]) location.href = order[i + 1] + ".html";
+    if (e.key === "ArrowLeft" && i > 0) location.href = order[i - 1] + ".html";
+  });
+})();
+  </script>
+</body>
+</html>

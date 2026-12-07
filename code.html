@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Code</title>
+  <style>
+    
+    :root {
+      --cork-base: #9c6b3b;
+      --blueprint-blue: #143559;
+      --blueprint-line: rgba(255, 255, 255, 0.18);
+      --blueprint-paper: #194371;
+      --paper-white: #f5f3ec;
+      --ink-black: #181715;
+      --blood-red: #c22525;
+      --gold-accent: #f2c14e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      overflow-x: clip;
+      background-color: var(--cork-base);
+      background-image:
+        radial-gradient(rgba(45, 25, 8, 0.32) 1px, transparent 0),
+        radial-gradient(rgba(225, 180, 125, 0.25) 1px, transparent 0),
+        radial-gradient(ellipse at center, transparent 40%, rgba(28, 15, 4, 0.72) 100%),
+        repeating-linear-gradient(45deg, rgba(60, 35, 12, 0.08) 0px, rgba(60, 35, 12, 0.08) 2px, transparent 2px, transparent 6px);
+      background-size: 18px 18px, 23px 23px, 100% 100%, 12px 12px;
+      background-position: 0 0, 9px 11px, 0 0, 0 0;
+      border: 14px solid #3a2312;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+      color: var(--ink-black);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+
+    
+    .top-nav-bar {
+      max-width: 1040px;
+      margin: 0 auto 1.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-pin-btn {
+      background: #f4f1ea;
+      color: #181715;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #333;
+      box-shadow: 2px 4px 7px rgba(0, 0, 0, 0.5);
+      transform: rotate(-1.5deg);
+      transition: transform 0.15s ease;
+    }
+
+    .back-pin-btn:hover {
+      transform: rotate(0deg) scale(1.03);
+      background: #fff;
+    }
+
+    .mini-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .mini-tab {
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #161512;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-tab:nth-child(1) { background: #e8c568; }
+    .mini-tab:nth-child(2) { background: #d98a7c; }
+    .mini-tab.active { background: #9ab8a8; transform: translateY(-2px); }
+    .mini-tab:nth-child(4) { background: #b5b2c2; }
+
+    
+    .blueprint-wrapper {
+      max-width: 1020px;
+      margin: 0 auto;
+      background-color: var(--blueprint-paper);
+      /* Architectural blueprint grid overlay */
+      background-image:
+        linear-gradient(to right, var(--blueprint-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--blueprint-line) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      border: 3px solid #0d243f;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+      padding: 2.8rem 2.8rem 3.5rem;
+      position: relative;
+      color: #eaf2ff;
+    }
+
+    /* Pushpins */
+    .pushpin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: 30;
+      box-shadow: 2px 4px 5px rgba(0, 0, 0, 0.65), inset -3px -3px 5px rgba(0, 0, 0, 0.45), inset 3px 3px 4px rgba(255, 255, 255, 0.6);
+    }
+    .pin-yellow { background: radial-gradient(circle at 35% 35%, #ffe66d, #b88b00); }
+    .pin-red { background: radial-gradient(circle at 35% 35%, #ff5e5e, #9e0b0b); }
+
+
+    .tape {
+      position: absolute;
+      background: rgba(235, 224, 192, 0.72);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      border-left: 1px dashed rgba(0,0,0,0.12);
+      border-right: 1px dashed rgba(0,0,0,0.12);
+      z-index: 20;
+    }
+
+    
+      .blueprint-header {
+      border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+      padding-bottom: 1.2rem;
+      margin-bottom: 2.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .blueprint-stamp {
+      border: 2px solid var(--gold-accent);
+      color: var(--gold-accent);
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      padding: 2px 8px;
+      display: inline-block;
+      margin-bottom: 0.6rem;
+    }
+
+    .blueprint-title {
+      font-family: "Impact", "Arial Black", sans-serif;
+      font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .blueprint-meta {
+      text-align: right;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.4;
+    }
+
+    
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column-panel {
+      background: rgba(10, 28, 48, 0.68);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      padding: 1.8rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .column-title {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+      text-transform: uppercase;
+    }
+
+    .column-panel.illusion .column-title {
+      color: #a8d5ba;
+    }
+
+    .column-panel.reality .column-title {
+      color: #ff8b8b;
+    }
+
+    .rule-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .rule-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .rule-heading {
+      font-family: "Impact", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+
+    .rule-text {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #d2e4ff;
+    }
+
+    
+    .analysis-sidebar {
+      background-color: var(--paper-white);
+      color: var(--ink-black);
+      border: 2px solid #222;
+      padding: 1.8rem 2rem;
+      box-shadow: 4px 8px 22px rgba(0, 0, 0, 0.6);
+      position: relative;
+      transform: rotate(0.6deg);
+    }
+
+    .analysis-sidebar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 1.8rem;
+      width: 2px;
+      background-color: rgba(214, 73, 73, 0.45);
+    }
+
+    .analysis-kicker {
+      display: inline-block;
+      background: var(--blood-red);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      padding: 0.2rem 0.6rem;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+    }
+
+    .analysis-title {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #141311;
+      margin-bottom: 0.8rem;
+      border-bottom: 2px solid #181715;
+      padding-bottom: 0.35rem;
+    }
+
+    .analysis-body {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: #24221d;
+    }
+  
+    
+html{scroll-behavior:smooth}
+::selection{background:#c22525;color:#fff}
+
+
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}
+  60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}
+}
+
+
+body{animation:arrive .55s ease-out both}
+@keyframes arrive{from{opacity:0;filter:brightness(2.2) blur(2px)}to{opacity:1;filter:none}}
+
+
+.rv{opacity:0;transform:translateY(14px) rotate(var(--r,0deg));transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}
+
+
+.mini-tab,.back-pin-btn,.file-tab{transition:transform .15s ease,box-shadow .15s ease}
+.mini-tab:hover,.file-tab:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:3px 6px 10px rgba(0,0,0,.5)}
+.mini-tab:active,.back-pin-btn:active{transform:translateY(1px)}
+a:focus-visible{outline:2px dashed #f2c14e;outline-offset:3px}
+
+
+.rule-card{transition:background .2s,border-color .2s,transform .2s}
+.rule-card:hover{background:rgba(255,255,255,.11);border-color:rgba(242,193,78,.7);transform:translateX(4px)}
+
+
+.next-file{display:flex;justify-content:space-between;gap:1rem;max-width:1020px;margin:2.2rem auto 0;
+  font:900 .8rem "Courier New",monospace;letter-spacing:1px}
+.next-file a{color:inherit;text-decoration:none;padding:.5rem .9rem;background:#f4f1ea;color:#181715;
+  border:1px solid #222;box-shadow:2px 4px 7px rgba(0,0,0,.5);transition:transform .15s}
+.next-file a:hover{transform:rotate(-1deg) scale(1.03)}
+.next-file span{flex:1}
+
+@media (prefers-reduced-motion:reduce){
+  body,body::after,.rv{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+  </style>
+</head>
+<body>
+
+
+  <nav class="top-nav-bar" aria-label="Archive Navigation">
+    <a href="index.html" class="back-pin-btn">&larr; RETURN TO CORKBOARD</a>
+    <div class="mini-tabs">
+      <a href="quiz.html" class="mini-tab">[ THE QUIZ ]</a>
+      <a href="dossier.html" class="mini-tab">[ DOSSIER OF THE FALLEN ]</a>
+      <a href="code.html" class="mini-tab active">[ THE CODE ]</a>
+      <a href="gameover.html" class="mini-tab">[ GAME OVER ]</a>
+    </div>
+  </nav>
+
+
+  <main class="blueprint-wrapper">
+    <div class="pushpin pin-yellow" style="top: 16px; left: 24px;"></div>
+    <div class="pushpin pin-red" style="top: 16px; right: 26px;"></div>
+
+
+    <header class="blueprint-header">
+      <div>
+        <div class="blueprint-stamp">// SECURITY PROTOCOL</div>
+        <h1 class="blueprint-title">The Code</h1>
+      </div>
+      <div class="blueprint-meta">
+        <div>DOC ID: YZ-CODE-88</div>
+        <div>SCALE: 1 : 1 // RESTRICTED</div>
+      </div>
+    </header>
+
+    <div class="comparison-grid">
+
+      <section class="column-panel illusion">
+        <div class="column-title">Camp etiquette</div>
+
+        <div class="rule-card">
+          <p class="rule-heading">No fires after dark</p>
+          <p class="rule-text">
+            Smoke gives away the location, and planes out of Ko Samui fly low enough to see it. So, they tied the trees over the clearing together until the canopy shut like a lid, blocking out the sky just to keep the island hidden. Sometimes, a proper sky was a luxury. 
+          </p>
+        </div>
+
+        <div class="rule-card">
+          <p class="rule-heading">&apos;Night John-Boy</p>
+          <p class="rule-text">
+            when it was lights out in the longhouse, someone says &quot;&apos;Night John-Boy&quot; and the goodnights go down the room until every person is named. It&apos;s an old Waltons joke meant to make it feel like nobody gets left out. It's nice until someone messes up, so you don't.
+          </p>
+        </div>
+      </section>
+
+      <section class="column-panel reality">
+        <div class="column-title">Laws of the jungle</div>
+
+        <div class="rule-card">
+          <p class="rule-heading">Change the words</p>
+          <p class="rule-text">
+            Above the falls, the peace talk drops away fast. You stop walking and start &quot;taking point,&quot; distances turn into &quot;klicks,&quot; and the ridge above the Thai plantations becomes &quot;the DMZ.&quot; We were just kids playing war in the dirt, using military terms to make hiding out look serious.
+          </p>
+        </div>
+
+        <div class="rule-card">
+          <p class="rule-heading">Always have fun</p>
+          <p class="rule-text">
+            The real rule is simple: don&apos;t ruin the mood. After the shark got the Swedes, keeping them meant looking at blood and admitting things weren&apos;t fine. That is why Sal moved them to a tent in the woods. The paradise needed to survive.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="analysis-sidebar">
+      <div class="tape" style="width: 65px; height: 18px; top: -9px; left: 45px; transform: rotate(-1.5deg);"></div>
+      <div class="analysis-kicker">MARGIN NOTE</div>
+      <h2 class="analysis-title">Why does it always go bad?</h2>
+      <div class="analysis-body">
+        <p>
+          A hidden paradise only stays hidden if somebody is willing to police it. Keeping the secret means lying to people and running patrols. That is why the harder you work to keep the outside world out, the more the island turns into a trap you built.        
+        </p>
+      </div>
+    </aside>
+
+  </main>
+  <script>
+(function () {
+  "use strict";
+  var order = ["index", "quiz", "dossier", "code", "gameover"];
+  var names = { index: "Corkboard", quiz: "The Quiz", dossier: "Dossier", code: "The Code", gameover: "Game Over" };
+  var here = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  var i = order.indexOf(here);
+
+  // scroll reveal
+  var targets = document.querySelectorAll(".rule-card,.analysis-sidebar,.reflection-body p,.game-over-quote");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(function (t, n) {
+      var r = getComputedStyle(t).transform;
+      t.classList.add("rv");
+      t.style.transitionDelay = (n % 3) * 80 + "ms";
+      io.observe(t);
+    });
+  }
+
+  if (i > 0) {
+    var prev = order[i - 1], next = order[i + 1];
+    var nav = document.createElement("div");
+    nav.className = "next-file";
+    nav.innerHTML =
+      '<a href="' + prev + '.html">&larr; ' + names[prev] + "</a><span></span>" +
+      (next ? '<a href="' + next + '.html">' + names[next] + " &rarr;</a>" : "");
+    document.body.appendChild(nav);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || i < 0) return;
+    if (e.key === "ArrowRight" && order[i + 1]) location.href = order[i + 1] + ".html";
+    if (e.key === "ArrowLeft" && i > 0) location.href = order[i - 1] + ".html";
+  });
+})();
+  </script>
+</body>
+</html>
